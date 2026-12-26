@@ -10,7 +10,8 @@ import subprocess
 LINUX = "ubuntu-latest"
 WINDOWS = "windows-latest"
 MACOS = "macos-latest"
-ALL = [LINUX, WINDOWS, MACOS]
+AUTOMATIC = [LINUX, WINDOWS]
+ALL = [*AUTOMATIC, MACOS]
 LABELS = {"ci:windows": {WINDOWS}, "ci:macos": {MACOS}, "ci:full": set(ALL)}
 
 # SKILL.md is compiled into the CLI. Unknown paths also get native coverage.
@@ -20,7 +21,7 @@ RESEARCH = {
     "project.json", "work.json", "check_reader.py", "loop.py", "observe.py",
     "project.py", "test_loop.py", "test_observe.py", "test_project.py",
 }
-FULL = {
+CROSS_PLATFORM = {
     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build.rs",
     "src/config.rs", "src/install.rs", "tests/operations.py",
 }
@@ -33,23 +34,19 @@ def diff(revisions, *options):
     ])
 
 
-def platform_hints(patch):
+def needs_windows(patch):
     # Include removals but not context, hunk headers or filenames.
-    selected = set()
     for line in patch.splitlines():
         if not line.startswith((b"+", b"-")) or line.startswith((b"+++ ", b"--- ")):
             continue
-        windows = re.search(rb"\b(windows|win32|win64|windows_sys|msvcrt|winreg)\b", line, re.I)
-        macos = re.search(rb"\b(macos|darwin)\b", line, re.I)
-        if windows:
-            selected.add(WINDOWS)
-        if macos:
-            selected.add(MACOS)
-        if not (windows or macos) and re.search(
+        if re.search(rb"\b(windows|win32|win64|windows_sys|msvcrt|winreg)\b", line, re.I):
+            return True
+        # A Darwin-only platform test needn't add Windows either.
+        if not re.search(rb"\b(macos|darwin)\b", line, re.I) and re.search(
             rb"\b(unix|std::os::|os\.name|sys\.platform|platform\.system)\b", line
         ):
-            selected.update((WINDOWS, MACOS))
-    return selected
+            return True
+    return False
 
 
 def platforms(event, payload):
@@ -58,7 +55,7 @@ def platforms(event, payload):
         return ALL
     if event == "push":
         if payload["forced"] or payload["created"]:
-            return ALL
+            return AUTOMATIC
         revisions = f'{payload["before"]}..{payload["after"]}'
     elif event == "merge_group":
         group = payload["merge_group"]
@@ -73,13 +70,13 @@ def platforms(event, payload):
 
     names = diff(revisions, "--name-only", "-z").decode(errors="surrogateescape")
     paths = names.split("\0")[:-1]
+    # Only a label or an explicit manual run selects a hosted Mac.
     if paths:
-        if event != "pull_request" or any(
-            path in FULL or path.startswith((".github/", ".cargo/")) for path in paths
-        ):
-            return ALL
         selected.add(LINUX)
-        selected.update(platform_hints(diff(revisions, "--unified=0")))
+        if event != "pull_request" or any(
+            path in CROSS_PLATFORM or path.startswith((".github/", ".cargo/")) for path in paths
+        ) or needs_windows(diff(revisions, "--unified=0")):
+            selected.add(WINDOWS)
     if selected:
         selected.add(LINUX)
     return [runner for runner in ALL if runner in selected]

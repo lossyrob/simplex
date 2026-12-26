@@ -54,19 +54,29 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.pr(removed), [LINUX, WINDOWS])
         self.base = removed
         mac = self.commit({"tests/check.py": "if sys.platform == 'darwin': pass"})
-        self.assertEqual(self.pr(mac), [LINUX, MACOS])
-        self.assertEqual(self.pr(mac, "ci:windows"), ALL)
+        self.assertEqual(self.pr(mac), [LINUX])
+        self.assertEqual(self.pr(mac, "ci:windows"), [LINUX, WINDOWS])
+        self.assertEqual(self.pr(mac, "ci:macos"), [LINUX, MACOS])
+        self.assertEqual(self.pr(mac, "ci:windows", "CI:MACOS"), ALL)
+
+    def test_unix_hints_keep_windows_and_leave_macos_opt_in(self):
+        head = self.commit({"src/store.rs": "#[cfg(unix)]"})
+        self.assertEqual(self.pr(head), [LINUX, WINDOWS])
+        self.assertEqual(self.pr(head, "ci:full"), ALL)
 
     def test_sensitive_paths_and_moves_out_of_native_scope(self):
         for name in ("Cargo.lock", "src/install.rs", "src/config.rs", "tests/operations.py",
                      ".github/workflows/cli.yml", "build.rs", "rust-toolchain.toml"):
             with self.subTest(name=name):
                 head = self.commit({name: "changed"})
-                self.assertEqual(self.pr(head, "ci:windows"), ALL)
+                self.assertEqual(self.pr(head), [LINUX, WINDOWS])
+                self.assertEqual(self.pr(head, "ci:windows"), [LINUX, WINDOWS])
+                self.assertEqual(self.pr(head, "ci:macos"), ALL)
+                self.assertEqual(self.pr(head, "ci:full"), ALL)
                 self.base = head
         Path("docs").mkdir()
         Path("src/install.rs").rename("docs/installer.md")
-        self.assertEqual(self.pr(self.commit({})), ALL)
+        self.assertEqual(self.pr(self.commit({})), [LINUX, WINDOWS])
 
     def test_pr_uses_merge_base_but_push_and_queue_check_the_integrated_change(self):
         head = self.commit({"migrations/new.sql": "SELECT 1;"})
@@ -75,10 +85,11 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(self.pr(head), [LINUX])
         self.assertEqual(platforms("merge_group", {"merge_group": {
             "base_sha": self.base, "head_sha": head,
-        }}), ALL)
+        }}), [LINUX, WINDOWS])
         docs = self.commit({"feedback/note.md": "report"})
         push = dict(before=self.base, after=docs, forced=False, created=False)
         self.assertEqual(platforms("push", push), [])
-        self.assertEqual(platforms("push", dict(push, forced=True)), ALL)
-        self.assertEqual(platforms("push", dict(push, after=head)), ALL)
+        self.assertEqual(platforms("push", dict(push, forced=True)), [LINUX, WINDOWS])
+        self.assertEqual(platforms("push", dict(push, created=True)), [LINUX, WINDOWS])
+        self.assertEqual(platforms("push", dict(push, after=head)), [LINUX, WINDOWS])
         self.assertEqual(platforms("workflow_dispatch", {}), ALL)
