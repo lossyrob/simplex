@@ -85,8 +85,8 @@ enum Command {
     Context {
         #[command(flatten)]
         query: ContextArgs,
-        /// Show why reviewed claims surfaced for this source, with evidence and adjacent links.
-        #[arg(long, conflicts_with_all = ["text", "topic", "receipt"])]
+        /// Show how a source, topic or receipt leads to reviewed claims, replies and adjacent links.
+        #[arg(long, conflicts_with = "text")]
         explain: bool,
         /// Full view pin including arrivals.
         #[arg(long)]
@@ -508,7 +508,7 @@ async fn run(cli: Cli) -> Result<Value> {
                 .context_read(&project, query, through, after.unwrap_or(0), limit)
                 .await?;
             if explain {
-                json!(read.explain_source()?)
+                json!(read.explain()?)
             } else {
                 json!(read.into_page())
             }

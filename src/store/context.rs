@@ -84,6 +84,7 @@ pub struct ContextRead {
     page: ContextPage,
     account: Account,
     selections: Selections,
+    withdrawn: HashSet<String>,
 }
 
 impl ContextRead {
@@ -268,13 +269,13 @@ impl Store {
             .into_iter()
             .filter_map(|(event, root)| selected.contains(&root).then_some(event))
             .collect();
+        let mut arrivals = self.receipts_at(project, &included).await?;
         let mut selections = Selections::new();
-        if matches!(selector, Query::Source(_)) {
-            for hit in &matches {
-                selections.entry(hit.receipt.clone()).or_default();
-                if let Some(via) = &hit.via {
-                    selections.entry(via.receipt.clone()).or_default();
-                }
+        // A claim may have selected just a reply, even if another claim
+        // has since reviewed it. Collect these in the same history pass.
+        if !matches!(selector, Query::Text(_)) {
+            for arrival in arrivals.values() {
+                selections.entry(arrival.receipt.clone()).or_default();
             }
         }
         let (mut account, _) = self
@@ -287,7 +288,6 @@ impl Store {
             Query::Topic(_) => vec![],
         };
         let reviewed_ids = reviewed.into_iter().map(String::from).collect();
-        let mut arrivals = self.receipts_at(project, &included).await?;
         let mut notes = Vec::new();
         let mut withdrawn = HashSet::new();
         for event in included {
@@ -335,6 +335,7 @@ impl Store {
             page,
             account,
             selections,
+            withdrawn,
         })
     }
 }

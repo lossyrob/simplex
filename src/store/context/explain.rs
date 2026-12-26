@@ -1,4 +1,4 @@
-//! Explain why a reviewed record surfaced at a source, at the page's cutoff.
+//! Explain why a reviewed record surfaced at an exact match, at the page's cutoff.
 use super::{ContextPage, ContextRead, Query};
 use crate::store::{navigation::Route, review::Reading};
 use anyhow::{Context, Result, bail};
@@ -25,6 +25,8 @@ struct Explanation<'a> {
 #[derive(Serialize)]
 struct Tracked<'a> {
     withdrawn: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reply_under: Option<&'a str>,
     selected_at: &'a BTreeMap<String, i64>,
 }
 
@@ -34,6 +36,10 @@ enum Lookup<'a> {
     Source {
         source: &'a str,
         evidence_ids: &'a [String],
+    },
+    Selection {
+        selected_receipt: uuid::Uuid,
+        input_ids: &'a [String],
     },
     Receipt {
         receipt: &'a str,
@@ -53,10 +59,27 @@ struct Suggested<'a> {
 
 impl ContextRead {
     pub fn explain_source(&self) -> Result<ExplainedContext<'_>> {
-        let page = &self.page;
-        let Query::Source(source) = &page.selector else {
+        if !matches!(self.page.selector, Query::Source(_)) {
             bail!("explanation requires a source");
-        };
+        }
+        self.explain()
+    }
+
+    pub fn explain(&self) -> Result<ExplainedContext<'_>> {
+        let page = &self.page;
+        let mut routes = Vec::new();
+        match &page.selector {
+            Query::Source(source) => routes.push(Lookup::Source {
+                source,
+                evidence_ids: &page.reviewed_ids,
+            }),
+            Query::Receipt(receipt) => routes.push(Lookup::Selection {
+                selected_receipt: *receipt,
+                input_ids: &page.reviewed_ids,
+            }),
+            Query::Topic(_) => (),
+            Query::Text(_) => bail!("explanation requires a source, topic or receipt"),
+        }
         let notes: HashMap<_, _> = page
             .notes
             .iter()
@@ -69,30 +92,41 @@ impl ContextRead {
         let claims = &self.account.claims;
         let mut tracked_inputs = BTreeMap::new();
         let mut roots: BTreeSet<_> = page.reviewed_ids.iter().map(String::as_str).collect();
-        let mut track = |receipt: &str, withdrawn| {
-            if let Some((id, selected_at)) = self
-                .selections
-                .get_key_value(receipt)
-                .filter(|(_, s)| !s.is_empty())
-            {
-                roots.extend(selected_at.keys().map(String::as_str));
-                tracked_inputs.insert(
-                    id.as_str(),
-                    Tracked {
-                        withdrawn,
-                        selected_at,
-                    },
-                );
-            }
-        };
+        let mut reached = HashMap::new();
         for hit in page.matches.iter().chain(&page.withdrawn_matches) {
             if let Some(via) = &hit.via {
-                track(&via.receipt, via.withdrawn);
+                reached.insert(via.receipt.as_str(), via.receipt.as_str());
                 if via.withdrawn {
                     continue;
                 }
             }
-            track(&hit.receipt, hit.withdrawn);
+            reached.insert(hit.receipt.as_str(), hit.receipt.as_str());
+        }
+
+        // Parents precede replies. Follow descendants of a reached receipt,
+        // including through unevaluated replies. The rest of its thread is
+        // available for reading but doesn't introduce sibling claims.
+        for note in &page.notes {
+            let id = note.arrival.receipt.as_str();
+            if !reached.contains_key(id)
+                && let Some(parent) = &note.arrival.finding.relation
+                && let Some(&anchor) = reached.get(parent.target().to_string().as_str())
+            {
+                reached.insert(id, anchor);
+            }
+            if let Some(&anchor) = reached.get(id)
+                && let Some(selected_at) = self.selections.get(id).filter(|s| !s.is_empty())
+            {
+                roots.extend(selected_at.keys().map(String::as_str));
+                tracked_inputs.insert(
+                    id,
+                    Tracked {
+                        withdrawn: self.withdrawn.contains(id),
+                        reply_under: (anchor != id).then_some(anchor),
+                        selected_at,
+                    },
+                );
+            }
         }
         let current = |receipt: &str| {
             self.selections[receipt]
@@ -107,10 +141,6 @@ impl ContextRead {
                 sources.entry(&evidence.source).or_default().insert(id);
             }
         }
-        let mut routes = vec![Lookup::Source {
-            source,
-            evidence_ids: &page.reviewed_ids,
-        }];
         for hit in &page.matches {
             let input_ids = current(&hit.receipt);
             let suggestion = if let Some(via) = &hit.via {
@@ -167,7 +197,7 @@ impl ContextRead {
                 records,
                 links,
                 neighbors,
-                scope: "Exact source, one live suggestion and one adjacent claim link in either direction. Check tracked_inputs for earlier selections and withdrawn reports on this page. No inferred aliases. Check next_after and withdrawn_matches.",
+                scope: "Exact lookup, one live suggestion per match, reviewed replies beneath reached receipts and one adjacent claim link in either direction. Check tracked_inputs for earlier selections. No inferred replacements or aliases. Check next_after and withdrawn_matches.",
             },
         })
     }

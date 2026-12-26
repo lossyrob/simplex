@@ -44,18 +44,23 @@ pub fn exercise(writer: &Path, reader: &Path) {
     assert_eq!(explained, miss);
     assert_eq!(detail["routes"], json!([{"source":path,"evidence_ids":[]}]));
     assert_eq!(detail["records"], json!({}));
-    for args in [&["--topic", topic][..], &["--receipt", receipt], &["Cache"]] {
-        reject(
-            &[&["context", "--explain"][..], args].concat(),
-            "cannot be used",
-        );
-    }
+    reject(&["context", "--explain", "Cache"], "cannot be used");
     assert_eq!(miss["selector"], json!({"source":path}));
     assert_eq!(miss["limit"], 20);
     let other_miss = read(&["context", "--topic", path]);
     assert_eq!(other_miss["pin"], miss["pin"]);
     assert_eq!(other_miss["selector"], json!({"topic":path}));
     assert_eq!(other_miss["matches"], json!([]));
+    let topic_miss = read(&["context", "--topic", path, "--explain"]);
+    assert_eq!(topic_miss["explanation"]["routes"], json!([]));
+    let by_id = read(&["context", "--receipt", receipt, "--explain"]);
+    assert_eq!(
+        by_id["explanation"]["routes"],
+        json!([
+            {"selected_receipt":receipt, "input_ids":[]},
+            {"receipt":receipt, "input_ids":[]}
+        ])
+    );
     assert_eq!(miss["matches"], json!([]));
     assert_eq!(miss["reviewed_ids"], json!([]));
     let basis = miss["pin"].as_str().unwrap();

@@ -31,6 +31,17 @@ pub enum Relation {
     Withdraws(Uuid),
 }
 
+impl Relation {
+    fn target(&self) -> Uuid {
+        match self {
+            Self::Challenges(id)
+            | Self::Corroborates(id)
+            | Self::Corrects(id)
+            | Self::Withdraws(id) => *id,
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 pub struct Finding {
     pub note: String,
@@ -386,12 +397,7 @@ impl Store {
         if let Some(pin) = &finding.basis {
             review::cutoff(&mut tx, project, pin, true).await?;
         }
-        let related = finding.relation.as_ref().map(|relation| match relation {
-            Relation::Challenges(id)
-            | Relation::Corroborates(id)
-            | Relation::Corrects(id)
-            | Relation::Withdraws(id) => id.to_string(),
-        });
+        let related = finding.relation.as_ref().map(|r| r.target().to_string());
         ensure!(
             finding.part.is_none() || related.is_some(),
             "a part needs a related receipt"
