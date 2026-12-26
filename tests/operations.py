@@ -18,6 +18,7 @@ import time
 import uuid
 
 import corrections
+import reconsider
 import withdrawal
 
 
@@ -843,6 +844,7 @@ def local_recovery(home, launcher):
     return_after_gap(home, run)
     withdrawal.exercise(home, run)
     corrections.exercise(home, run)
+    reconsider.exercise(home, run)
     standalone_maintainer(home, launcher, run)
     with closing(sqlite3.connect(restored / "simplex.sqlite")) as db:
         # Corrupt only the disposable restore. A page must not decode the whole prefix.
@@ -929,6 +931,7 @@ def postgres_recovery(container, url, ca, password):
         return_after_gap(home, original)
         withdrawal.exercise(home, original)
         corrections.exercise(home, original)
+        reconsider.exercise(home, original)
         standalone_maintainer(home, exe, original)
     print("Verified PostgreSQL restore over TLS")
 

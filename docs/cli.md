@@ -559,6 +559,22 @@ Publish the targets first. Each link names the target's **own review revision** 
 
 Claim kinds are `intent`, `condition`, `observation`, `assessment`, `work`, `proof`, `proposal` and `decision`. Recording a proposal does not approve it. Links can `implement` an intent (`implements`), name a prerequisite (`depends_on`), provide support (`supports`), identify a test (`checks`) or record a reference (`mentions`). Keep mentions distinct from dependencies. Each publication supplies the complete new claim, including the links to keep.
 
+### Find plans that cite an earlier assessment
+
+A report can leave the review queue while a plan still relies on the old assessment. To look for this across the project without knowing the claim IDs, use the full end pin from [your return](#return-after-a-gap).
+
+```sh
+commonbasis find --changed-targets --at PIN
+commonbasis trace repair --at PIN
+commonbasis history --after-revision 0 --limit 1 --at PIN
+```
+
+`find` returns each **citing** claim ID once if any current outgoing link has `target_changed: true` at that pin. Without `--at`, reuse the returned pin. All claim and link kinds count. A target's newer review can leave the cited conclusion intact. The scan does not rank work, infer missing links or detect an unreviewed objection. Check pending reports separately. Older clients can page through `view` at the same pin and compare each link's revision with its target's `last_reviewed`.
+
+In the [cancellation rehearsal](../tests/reconsider.py), the pending queue is empty. The result contains `log` and `repair`. Trace each ID. The log mentions the first retry for historical context. The repair plan depends on assessment `check` at revision 1. The history command above reads that revision. Verify the ID and compare it with revision 4 in the trace. A control showed that the test could pass without a stop. Revisit the deferral with its owner. After updating just the repair plan to cite revision 4, only the log remains. The earlier pin still gives both results.
+
+For the [actual failures and engineering decision](iterations/ci-cancellation.md), the two retry results remain evidence even after the assessment changes.
+
 ### Withdraw a remedy without losing the observation
 
 For a note reading `The runner reused a binary; disable caching.`, a reviewer can add `"part": "reused a binary"` to its input. Each input selects at most one unique, literal excerpt of the original note. Leave `part` out to evaluate the whole note.

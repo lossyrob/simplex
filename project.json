@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "replyDecisions",
-  "update": "[Follow a correction](docs/cli.md#recover-a-decision-made-on-a-reply) with `context --explain` from a file, topic or receipt. In the serializer example, the last judgment on a reply concerned archiving. The same reply led to a shipping requirement with an open dispute. Withdrawing the suggested use left the preview test intact. No live cutover decision was observed.",
+  "record": "cancellationDebt",
+  "update": "[Two Windows retries](docs/iterations/ci-cancellation.md) passed. A control showed that the test could pass without stopping the writer. Repair the check now and reopen launcher work if a writer survives confirmed cancellation. [Find plans](docs/cli.md#find-plans-that-cite-an-earlier-assessment) that still cite older assessments after review.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -1161,8 +1161,8 @@
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
-      "observed": "The file lookup surfaced all six current claims selecting a report. A disjoint withdrawal left the claim out. A previously selected suggestion still drew a challenge after a revision dropped it. The withdrawal trace showed the earlier selections and a later objection, even when the withdrawal itself was no longer open.",
-      "sha256": "ec81bfc49bdc7fa3355f0decc273334d5e72dfeaab761c62585045ed67094774"
+      "observed": "The file lookup surfaced all six current claims selecting a report. A disjoint withdrawal left the claim out. A previously selected suggestion still drew a challenge after a revision dropped it. The withdrawal trace showed the earlier selections and a later objection, even when the withdrawal itself was no longer open. The changed target scan returned two plans only after review and listed each once even when both prerequisites of one plan changed.",
+      "sha256": "e8a829973d68fd5430cab8cb2cedd94989ce9719d893edcc9409b9ca7999756c"
     },
     "fileCommitment": {
       "source": "tests/context/commitment.rs",
@@ -1183,6 +1183,16 @@
       "source": "tests/corrections.py",
       "observed": "An earlier rollback assessment and a later archive judgment both selected a nested correction. The file, topic and receipt explanations recovered both claims after the policy changed. The other file needed two one-hit pages for the reason and the new use. A sibling saw the thread without inheriting the claims. Six items were pending before an unrelated suggestion. Earlier views replayed.",
       "sha256": "82fb965d8d66e84a4ead2331e7b18d44ddf0070aacf4085b52ef288913299fd8"
+    },
+    "cancellationDebt": {
+      "source": "docs/iterations/ci-cancellation.md",
+      "observed": "The failures interrupted the same check in different ways. Letting a writer expire passed the old test. The repair requires the expected termination status and retains the check for a surviving write. A shared cause remains unverified.",
+      "sha256": "fb215bd12d123de10a7068a7a66d97de2ef1b0adaa51b4e9197eddcae1d868d8"
+    },
+    "reconsiderPlans": {
+      "source": "tests/reconsider.py",
+      "observed": "In the rehearsal, pending review was empty after the assessment changed. The search returned a plan and a historical mention. Revising the deferral removed just the plan. The prior pin still recovered both.",
+      "sha256": "a3b8b9f5d6e81f0d609bf37dd817d90cdb1fd599635beef365d83aed8efd68c9"
     }
   },
   "commitments": {
@@ -1266,14 +1276,16 @@
         "contextReviews",
         "fileCommitment",
         "withdrawalTrace",
-        "replyDecisions"
+        "replyDecisions",
+        "cancellationDebt",
+        "reconsiderPlans"
       ],
       "work": [],
-      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. The example supplied the connections. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. After two Windows retries, a false pass moved test repair ahead of the next launcher change. The cases came from CI and review. The rehearsal supplied the links to find the older deferral after review. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",
-      "step": "Choose the next change for its product value. Revisit a consequential miss or a costly suggestion in that work. Inspect what the first reading could see, what changed in time, what ordinary sources supplied and what it cost to maintain.",
+      "step": "On the next interrupted cancellation check, compare the stop, output and stored result with the earlier runs. During ordinary work, check whether a changed assessment reaches an owner before they act. Record how the connection was found and what changed.",
       "probes": {
         "decisionReturn": {
           "question": "Could the planning owner settle the question while the quoted recommendation in the validation plan stayed unchanged?",

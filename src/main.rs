@@ -109,7 +109,7 @@ enum Command {
         #[arg(long)]
         at: Option<String>,
     },
-    /// Find current reviewed claims by text, exact evidence locator or selected receipt.
+    /// Find reviewed claims by text, exact evidence locator, selected receipt or changed link targets.
     Find {
         #[command(flatten)]
         query: FindArgs,
@@ -287,6 +287,9 @@ struct FindArgs {
     source: Option<String>,
     #[arg(long)]
     receipt: Option<Uuid>,
+    /// Return claims citing an earlier review of another claim, including mentions.
+    #[arg(long)]
+    changed_targets: bool,
 }
 
 #[derive(Args)]
@@ -535,10 +538,16 @@ async fn run(cli: Cli) -> Result<Value> {
             json!(account.trace(&id.context("expected a claim or withdrawal")?)?)
         }
         Command::Find { query, at } => {
-            let search = match (&query.text, &query.source, query.receipt) {
-                (Some(text), None, None) => Search::Text(text),
-                (None, Some(source), None) => Search::Source(source),
-                (None, None, Some(id)) => Search::Receipt(id),
+            let search = match (
+                &query.text,
+                &query.source,
+                query.receipt,
+                query.changed_targets,
+            ) {
+                (Some(text), None, None, false) => Search::Text(text),
+                (None, Some(source), None, false) => Search::Source(source),
+                (None, None, Some(id), false) => Search::Receipt(id),
+                (None, None, None, true) => Search::ChangedTargets,
                 _ => unreachable!("clap requires one search selector"),
             };
             let account = reading(&mut store, &project, at.as_deref()).await?;

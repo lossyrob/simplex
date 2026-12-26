@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Follow a correction](docs/cli.md#recover-a-decision-made-on-a-reply) with `context --explain` from a file, topic or receipt. In the serializer example, the last judgment on a reply concerned archiving. The same reply led to a shipping requirement with an open dispute. Withdrawing the suggested use left the preview test intact. No live cutover decision was observed.
+[Two Windows retries](docs/iterations/ci-cancellation.md) passed. A control showed that the test could pass without stopping the writer. Repair the check now and reopen launcher work if a writer survives confirmed cancellation. [Find plans](docs/cli.md#find-plans-that-cite-an-earlier-assessment) that still cite older assessments after review.
 
-[Evidence and limits](tests/corrections.py) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](docs/iterations/ci-cancellation.md) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 
