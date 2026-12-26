@@ -38,13 +38,17 @@ def exercise(home, run):
             owner="test maintainer", wait="Next stop failure or launcher change", links=[link(1)])
     publish(2, "log", "observation", "Recorded the first retry.", [first], "Keep both attempts.",
             links=[link(1, "mentions")])
+    # The file is known, but nobody linked this plan to the assessment.
+    planned = observe("Use this check on the next launcher change.", "33df4e3")
+    publish(3, "launcher-plan", "work", "Rely on a green cancellation check.", [planned],
+            "Verify the next build.", owner="launcher maintainer")
     old = cli(*scan)
     assert not old["ids"]
 
     repeat = observe("#185 timed out waiting for PowerShell. Retry passed.", "723edf9")
     control = observe("A writer that expired without a stop passed the check.", "367bca0")
     assert not cli(*scan)["ids"]  # New reports still need review.
-    publish(3, "check", "assessment", "A green result can miss cancellation.",
+    publish(4, "check", "assessment", "A green result can miss cancellation.",
             [repeat, control], "Require a distinct stop and reject a surviving child.")
     found = cli(*scan)
     at = ["--at", found["pin"]]
@@ -54,13 +58,16 @@ def exercise(home, run):
     trace = cli("trace", "repair", *at)
     assert trace["records"]["repair"]["change"]["claim"]["owner"] == "test maintainer"
     route, = trace["outgoing"]
-    assert route["target_changed"] and route["link"] == link(1) and route["target_last_reviewed"] == 4
+    assert route["target_changed"] and route["link"] == link(1) and route["target_last_reviewed"] == 5
     file = cli("context", "--source", source, "--explain", *at)
     assert file["explanation"]["records"]["check"] == trace["records"]["check"]
 
-    publish(4, "repair", "work", "Repair the cancellation test now.", [control],
+    plan = file["explanation"]["records"]["launcher-plan"]["change"]["claim"]
+    assert plan["owner"] == "launcher maintainer" and not plan.get("links")
+
+    publish(5, "repair", "work", "Repair the cancellation test now.", [control],
             "Investigate the launcher if a writer survives confirmed cancellation.",
-            owner="test maintainer", links=[link(4)], alternatives=["Wait for another failure."])
+            owner="test maintainer", links=[link(5)], alternatives=["Wait for another failure."])
     assert cli(*scan)["ids"] == ["log"]  # A deliberate historical reference remains.
     assert cli(*scan, *at) == found
     assert cli(*scan, "--at", old["pin"]) == old

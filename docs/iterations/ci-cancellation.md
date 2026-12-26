@@ -29,4 +29,8 @@ After `cargo build --release --locked`, run `python3 -B tests/cancellation.py` (
 - If the check credits a natural exit again, repair the test. If the selected build survives a confirmed launcher stop, investigate the launcher and repeat the surviving-writer control before relying on the guarantee. Unrelated work can continue.
 - With an authorized project, look up `context --source tests/operations.py --explain` and check earlier attempts before contributing another report. Link any deferred work to the assessment it relies on and name the condition for resuming it. After review, [find plans still citing earlier assessments](../cli.md#find-plans-that-cite-an-earlier-assessment). A historical mention can remain.
 
+## What the shared project recovered
+
+[The maintainer's file lookup](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20775841) had no matches at revision 51, event 104. After reconciliation it recovered two linked observations at revision 53, event 108. `windows-writer-cancellation` preserved the guarantee and attempts. `blocked-writer-false-pass` preserved the separate defect and recommendation. The explanation grew from 854 to 13,257 bytes. The [pending queue was empty](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20775874). No work decision or deferral for this case had been recorded there. The Windows candidate result came later.
+
 The failures came from ordinary CI and review. Rob raised the maintenance question and Europa supplied the cases to Io. The [disposable replay](../../tests/reconsider.py) models an earlier deferral and a replan. Its publications are examples. This case does not demonstrate independent discovery or a reduction in future CI failures.
