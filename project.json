@@ -1196,8 +1196,8 @@
     },
     "returnToPlan": {
       "source": "docs/cli.md#return-to-one-plan",
-      "observed": "A plan trace compares a known claim’s reviews and the targets it cited. One known history page can be cheaper when the file already shows the current work. A separate decision can change the next step without changing the trace.",
-      "sha256": "4b9e116465853a8375fde754609ea4a25acd841aefd1db5f8733a308d48d8342"
+      "observed": "A plan trace compares a known claim’s reviews and the targets it cited. One known history page can be cheaper when the file already shows the current work. A separate decision can change the next step without changing the trace. A review after the plan can contain an answer even when neither the plan nor the file leads to it.",
+      "sha256": "fd636cc27ed02bdfddc209addf0dc4f68b01853b0e9ce8d0de0470137ec11e87"
     }
   },
   "commitments": {
