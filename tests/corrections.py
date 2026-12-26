@@ -109,6 +109,12 @@ def exercise(home, run):
     assert use["matches"][0]["receipt"] == hit["receipt"]
     assert set(use["explanation"]["records"]) == {"preview"}
     assert use["next_after"] is None
+    # From the new suggestion alone, the report lookup also reaches the old use.
+    original = use["matches"][0]["receipt"]
+    reverse = cli("context", "--receipt", original, "--explain", "--at", use["pin"])
+    assert reverse["withdrawn_matches"] == [hit]
+    assert reverse["explanation"]["tracked_inputs"][answer]["reply_under"] == via
+    assert reverse["explanation"]["records"]["rollback"] == rollback
     topic = cli("context", "--topic", "release", "--explain")
     assert topic["reviewed_ids"] == []
     assert topic["explanation"]["records"]["rollback"] == rollback

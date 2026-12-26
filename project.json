@@ -22,7 +22,7 @@
     "opening": {
       "source": "README.md",
       "observed": "The opening preserves the CommonBasis purpose, the operator role and the migration route. It adds file lookup, suggested connections and a way to find decisions made on replies. Both catalog proposals remain pending.",
-      "sha256": "962b4d830529a1aca4f3f4b8c4cb9d62e3d0d8fc8f17cd33f07a700bcdaab028"
+      "sha256": "9f70f6581f3e65fdd0ce3e0359575b03b4f4800d13f843990b6cfbf59d198155"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -1182,7 +1182,7 @@
     "replyDecisions": {
       "source": "tests/corrections.py",
       "observed": "An earlier rollback assessment and a later archive judgment both selected a nested correction. The file, topic and receipt explanations recovered both claims after the policy changed. The other file needed two one-hit pages for the reason and the new use. A sibling saw the thread without inheriting the claims. Six items were pending before an unrelated suggestion. Earlier views replayed.",
-      "sha256": "2ee050927c5261eded140bd8c5efdd6c82d58f05c52eeb150928c22163b09cbe"
+      "sha256": "82fb965d8d66e84a4ead2331e7b18d44ddf0070aacf4085b52ef288913299fd8"
     }
   },
   "commitments": {
