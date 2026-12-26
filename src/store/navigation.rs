@@ -175,6 +175,7 @@ pub enum Search<'a> {
     Text(&'a str),
     Source(&'a str),
     Receipt(Uuid),
+    ChangedTargets,
 }
 
 impl Account {
@@ -222,7 +223,7 @@ impl Account {
                 ensure!(!source.trim().is_empty(), "empty source");
                 String::new()
             }
-            Search::Receipt(_) => String::new(),
+            Search::Receipt(_) | Search::ChangedTargets => String::new(),
         };
         let mut matches = Vec::new();
         for (id, record) in &self.claims {
@@ -230,6 +231,17 @@ impl Account {
             let found = match search {
                 Search::Source(source) => change.evidence.iter().any(|e| e.source == source),
                 Search::Receipt(receipt) => change.inputs.iter().any(|i| i.receipt == receipt),
+                Search::ChangedTargets => {
+                    let mut changed = false;
+                    for link in &change.claim.links {
+                        let target = self
+                            .claims
+                            .get(&link.target)
+                            .context("missing link target at this pin")?;
+                        changed |= Route::new(id, link, target).target_changed;
+                    }
+                    changed
+                }
                 Search::Text(_) => {
                     let mut strings = vec![
                         &change.claim.id,

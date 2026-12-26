@@ -559,6 +559,26 @@ Publish the targets first. Each link names the target's **own review revision** 
 
 Claim kinds are `intent`, `condition`, `observation`, `assessment`, `work`, `proof`, `proposal` and `decision`. Recording a proposal does not approve it. Links can `implement` an intent (`implements`), name a prerequisite (`depends_on`), provide support (`supports`), identify a test (`checks`) or record a reference (`mentions`). Keep mentions distinct from dependencies. Each publication supplies the complete new claim, including the links to keep.
 
+### Find plans that cite an earlier assessment
+
+A report can leave the review queue while a plan still relies on the old assessment. To look for this across the project without knowing the claim IDs, use the full end pin from [your return](#return-after-a-gap).
+
+```sh
+commonbasis find --changed-targets --at PIN
+commonbasis trace repair --at PIN
+commonbasis history --after-revision 0 --limit 1 --at PIN
+```
+
+`find` returns each **citing** claim ID once if any current outgoing link has `target_changed: true` at that pin. Without `--at`, reuse the returned pin. All claim and link kinds count. A target's newer review can leave the cited conclusion intact. The scan does not rank work, infer missing links or detect an unreviewed objection. Check pending reports separately. Older clients can page through `view` at the same pin and compare each link's revision with its target's `last_reviewed`.
+
+In the [cancellation rehearsal](../tests/reconsider.py), two reports arrive and the scan is still empty. After review the pending queue is empty and the scan returns `log` and `repair`. Trace each ID. The log mentions the first retry for historical context. The repair plan depends on assessment `check` at revision 1. The history command above reads that revision. Verify the ID and compare it with revision 5 in the trace. A control showed that the test could pass without a stop. Revisit the deferral with its owner. After updating just the repair plan to cite revision 5, only the log remains. Keep that valid citation even though it still appears in the scan. The earlier pin still gives both results.
+
+**What the scan missed.** A launcher maintainer plans to rely on the same test. The plan has no link to the assessment. Run `context --source tests/operations.py --explain --at PIN` and check every page. The contribution about that file leads to `launcher-plan`. Check with its owner whether the next build will use the repaired test. If the project lacks both routes, check the original work plan.
+
+**Where the owner replied.** In the same rehearsal a reviewed decision cites the file but its input comes from the owner's reply elsewhere. The file matches stay identical. Check `explanation.records` too. Take the receipt from the decision's `change.inputs` to `reports RECEIPT --at PIN`. Recover what the owner chose and check what is still owed in `change.next`. The plan still cites the old assessment until someone revises it. If a later summary omits the input or check, [follow the claim through its history](maintenance-practice.md#run-one-pass) at the same pin. Verify which checks still apply.
+
+For the [actual failures and engineering decision](iterations/ci-cancellation.md), the two retry results remain evidence even after the assessment changes.
+
 ### Withdraw a remedy without losing the observation
 
 For a note reading `The runner reused a binary; disable caching.`, a reviewer can add `"part": "reused a binary"` to its input. Each input selects at most one unique, literal excerpt of the original note. Leave `part` out to evaluate the whole note.

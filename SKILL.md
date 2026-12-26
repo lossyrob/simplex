@@ -61,6 +61,11 @@ absolute path on another machine can match and allow a guarded write.
   evidence can leave relevant work undiscovered.
 - `commonbasis find TEXT` searches reviewed claims only. `commonbasis trace CLAIM --at PIN`
   follows links in both directions using the pin from the search.
+- To find plans that may still rely on an earlier assessment, run
+  `commonbasis find --changed-targets --at PIN` at the end of the return.
+  Trace each relevant ID at that pin. Inspect outgoing links with
+  `target_changed`, including the reason and cited revision. A historical
+  mention can stay valid. New reports and missing links need separate checks.
 - For a withdrawal in `changes`, use `commonbasis trace --withdrawal RECEIPT --at PIN`.
   Use the **new event's receipt** and the return's full end pin. Read the
   reason and affected excerpt. Compare `open_challenges` with `selected_at`
@@ -92,6 +97,9 @@ commonbasis note "The recorded digest matches the new build." --challenges RECEI
 ```
 
 `--source` records a reference. With a revision, `--retain FILE` stores the bytes.
+For a failed check that could change the plan, include the attempt and retry
+references, what each established and what would reopen the work. Use the
+affected source and tested revision. Keep proposed causes tentative.
 `--run LABEL` tags a session.
 
 If you are authorized to contribute and an existing finding matters to another

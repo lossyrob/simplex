@@ -214,6 +214,9 @@ pub fn exercise(writer: &Path, reader: &Path) {
         challenged["records"]["run"]["challenges"],
         json!([correction])
     );
+    // An incoming correction alone does not revise a reviewed target.
+    let scan = |at: &str| read(&["find", "--changed-targets", "--at", at]);
+    assert_eq!(scan(challenged["pin"].as_str().unwrap())["ids"], json!([]));
     let mut narrow = change(
         6,
         correction["receipt"].as_str().unwrap(),
@@ -249,6 +252,10 @@ pub fn exercise(writer: &Path, reader: &Path) {
         read(&["find", "FRESH EXECUTABLE"])["ids"],
         json!(["cold-proof"])
     );
+    let changed = scan(now);
+    assert_eq!(changed["ids"], json!(["cold", "warm"]));
+    assert_eq!(changed["pin"], now);
+    assert_eq!(scan(pin)["ids"], json!([]));
     let trace = read(&["trace", "run", "--at", now]);
     let file = read(&["context", "--source", "run.log", "--explain", "--at", now]);
     let why = &file["explanation"];
@@ -399,6 +406,11 @@ pub fn exercise(writer: &Path, reader: &Path) {
     publish(&misplaced);
     let check = || read(&["context", "--source", "handoff", "--explain"]);
     let here = check();
+    // Both of cold's prerequisites were reviewed again. Return cold just once.
+    assert_eq!(
+        scan(here["pin"].as_str().unwrap())["ids"],
+        json!(["cold", "warm"])
+    );
     let route = &here["explanation"]["routes"][1];
     assert_eq!(route["via_input_ids"], json!(["cold-proof"]));
     assert_eq!(
