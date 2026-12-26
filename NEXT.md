@@ -2,7 +2,7 @@
 
 ## What changed
 
-[Two Windows retries](docs/iterations/ci-cancellation.md) passed. A control showed that the test could pass without stopping the writer. Repair the check now and reopen launcher work if a writer survives confirmed cancellation. [Find plans](docs/cli.md#find-plans-that-cite-an-earlier-assessment) that still cite older assessments after review.
+[The cancellation test repair reached main](docs/iterations/ci-cancellation.md#when-to-reopen). Preserve diagnostics on the next test edit or interruption. [Return to a saved plan](docs/cli.md#return-to-one-plan) when a summary drops the original decision. Check the file too. The owner may have answered elsewhere.
 
 [Evidence and limits](docs/iterations/ci-cancellation.md) · [Research process](experiments/README.md#next-round)
 

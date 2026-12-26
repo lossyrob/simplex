@@ -61,6 +61,19 @@ def exercise(home, run):
     assert route["target_changed"] and route["link"] == link(1) and route["target_last_reviewed"] == 5
     file = cli("context", "--source", source, "--explain", *at)
     assert file["explanation"]["records"]["check"] == trace["records"]["check"]
+    brief = ["trace", "repair", "--plan"]
+    deferred = cli(*brief, *at)
+    assert deferred["pin"] == found["pin"] and deferred["focus"] == "repair"
+    assert deferred["plan"]["current"]["claim"]["wait"] == "Next stop failure or launcher change"
+    assessment = deferred["targets"]["check"]
+    cited, = assessment["earlier"]
+    assert cited["revision"] == 1 and cited["next"] == "Revisit on recurrence."
+    assert assessment["current"]["revision"] == 5
+    assert assessment["current"]["inputs"][1]["source_revision"] == "367bca0"
+    assert not assessment["challenges"]
+    log = cli("trace", "log", "--plan", *at)
+    assert log["plan"]["current"]["claim"]["links"] == [link(1, "mentions")]
+    assert not cli("trace", "launcher-plan", "--plan", *at)["targets"]
 
     plan = file["explanation"]["records"]["launcher-plan"]["change"]["claim"]
     assert plan["owner"] == "launcher maintainer" and not plan.get("links")
@@ -80,6 +93,17 @@ def exercise(home, run):
     assert report["arrival"]["finding"]["source"] == "owner/reply"
     assert record["next"] == "Verify integration."
     assert cli(*scan)["ids"] == found["ids"]  # The plan still cites revision 1.
+    # Same deferral, different next action. Check the file at the new pin
+    # before asking the owner. The owner decision has no link to the plan.
+    chosen = cli(*brief)
+    assert chosen == {**deferred, "pin": decided["pin"]}
+    assert "missing links" in chosen["scope"]
+    decision = ["trace", "choice", "--plan"]
+    agreed = cli(*decision, "--at", chosen["pin"])
+    owner = agreed["plan"]["current"]
+    assert owner["next"] == "Verify integration." and owner["sources"][0]["source"] == source
+    assert owner["inputs"][0]["source"] == "owner/reply"
+    assert owner["inputs"][0]["event"] == report["arrival"]["event"]
 
     publish(6, "repair", "work", "Repair the cancellation test now.", [choice],
             "Investigate the launcher if a writer survives confirmed cancellation.",
@@ -89,3 +113,44 @@ def exercise(home, run):
     assert cli(*scan, "--at", old["pin"]) == old
     assert cli("trace", "repair", *at) == trace
     cli(*scan, "--source", source, error="cannot be used")
+
+    integrated = cli("note", "Merged and verified.", "--source", "main/run")["receipt"]
+    publish(7, "choice", "decision", "Repair delivered.", [choice, integrated],
+            "Save diagnostics at the next interruption or cancellation-test edit.",
+            locator=source, owner="test maintainer")
+    delivered = cli(*decision)
+    assert delivered["plan"]["earlier"] == [owner]
+    assert [i["receipt"] for i in delivered["plan"]["current"]["inputs"]] == [choice, integrated]
+
+    # The latest summaries drop the choice and the link. Keep both older
+    # selections and distinguish a new objection from a review.
+    publish(8, "choice", "decision", "Integrated.", [integrated], "Check future changes.")
+    publish(9, "repair", "work", "Handed off.", [integrated], "Watch for recurrence.")
+    publish(10, "check", "assessment", "Intervening review.", [integrated], "Check coverage.")
+    publish(11, "check", "assessment", "Require a real stop.", [integrated], "Repeat on change.")
+    objection = cli("note", "Was this the approved scope?", "--challenges", choice)
+    correction = cli("note", "The stop may have been skipped.", "--corrects", control)
+    summary = cli(*decision)
+    timeline = summary["plan"]
+    assert timeline["earlier"] == [owner, delivered["plan"]["current"]]
+    assert "owner" not in timeline["current"]["claim"]
+    assert [c["receipt"] for c in timeline["challenges"]] == [objection["receipt"]]
+    returned = cli(*brief, "--at", summary["pin"])
+    assert not returned["plan"]["current"]["claim"].get("links")
+    assert [r["revision"] for r in returned["plan"]["earlier"]] == [2, 7]
+    assert returned["plan"]["earlier"][1]["claim"]["alternatives"] == ["Wait for another failure."]
+    target = returned["targets"]["check"]
+    assert [r["revision"] for r in target["earlier"]] == [1, 5]
+    assert target["current"]["revision"] == 12
+    assert [c["receipt"] for c in target["challenges"]] == [correction["receipt"]]
+    # A reader who didn't save the ID can now miss this decision by file.
+    lookup = cli("context", "--source", source, "--explain", "--at", summary["pin"])
+    assert "choice" not in lookup["explanation"]["records"]
+    assert cli(*brief, *at) == deferred
+    assert cli(*decision, "--at", agreed["pin"]) == agreed
+    assert cli(*decision, "--at", delivered["pin"]) == delivered
+    cli(*decision, *at, error="unknown claim")
+    cli(*brief, "--at", f"rev:{project}:5", error="omits arrivals")
+    cli(*brief, "--at", f"at:{project}:2:1", error="invalid view pin")
+    cli("trace", "--plan", "--withdrawal", choice, error="cannot be used")
+    return project, destination, [r["pin"] for r in (deferred, chosen, delivered, summary)]
