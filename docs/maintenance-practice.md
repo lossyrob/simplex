@@ -36,13 +36,19 @@ On a [return after a gap](cli.md#return-after-a-gap), read intervening publicati
 
 **When evidence is withdrawn**, check what was retracted and why. It might be just a passage or a suggested connection. Use the commands your client supports or follow the same questions through the original sources.
 
-1. **Find the affected claims.** Reuse complete rows from the pending scan at `PIN`. Otherwise use the withdrawal's own receipt ID in `reports WITHDRAWAL --at PIN` and the receipt it names in `reports ORIGINAL --at PIN`. Check `open_challenges` and both reports' `evaluations`. A review can clear a challenge without changing the plan.
+1. **Find the affected claims.** Reuse complete rows from the pending scan at `PIN`. Otherwise use the withdrawal's own receipt ID in `reports WITHDRAWAL --at PIN` and the receipt it names in `reports TARGET --at PIN`. Check `open_challenges` and both reports' `evaluations`. A review can clear a challenge without changing the plan.
 2. **Follow the decision.** `trace CLAIM --at PIN` shows one step in either direction. Follow the proof to the commitment it checks. Trace again there for other proofs and dependent plans. Continue to the owner's actual plan, even beyond the recorded links. A mention alone is not a dependency.
 3. **Check each run.** The other proof's latest revision may cite only a summary. If you know the evaluation's revision, [look it up directly](cli.md#assess-the-whole-range) and verify the claim ID. If you have only the claim ID, run `history --at PIN` and find every row in `revisions` whose `change.claim.id` matches, including revisions before the last assessed view. Check which revisions still apply. In each, check the disposition and excerpt in `change.inputs`. Take the relevant input's `receipt`, inspect `reports INPUT_ID --at PIN` if needed and read [retained logs](cli.md#hand-off-evidence-before-review) with `evidence INPUT_ID --at PIN`. Otherwise check the authorized original at the cited revision or mark the gap.
 
 Compare run IDs, binaries, formats and conditions. Could the reason for withdrawal affect both results? Different session labels, two citations or an unchallenged claim do not establish independence.
 
-When available, [look for contributions](cli.md#find-contributions-while-you-work) from a file, topic or phrase in the work. Check who suggested a connection and whether the reason still applies. For a missing or stale link, draft a correction with its source, revision and reason. With permission, [suggest a connection](cli.md#suggest-another-place-to-look). It remains open to challenge and does not restore proof. Keep private searches out of the record.
+**When the report is right but its suggested use is wrong**, correct the suggestion. A retry log can support same-worker backoff and cache reuse while leaving recovery after a restart untested. Draft the correction unless authorized to write.
+
+- **Identify the use.** [Look for contributions](cli.md#find-contributions-while-you-work) from the file, topic or phrase at hand. On a `context` hit with `via`, `receipt` is the original report (`ORIGINAL`); `via.receipt` is the suggestion (`SUGGESTION`). Check `withdrawn` and `via.withdrawn` separately. Read replies in `notes` for partial withdrawals and objections. Use `reports REPLY --at PIN` on a consequential reply for all evaluations, not just the last one shown.
+- **Correct only that use.** `note "Reason" --challenges SUGGESTION` raises an objection, not a withdrawal. Only the submitting account can use `note "Reason" --withdraws SUGGESTION`. Explain the mistake, intended use and open check. If accurate and safe, add `--source NEW_FILE` to that withdrawal so the reason is visible there. Separately [suggest the report](cli.md#suggest-another-place-to-look) with `relate ORIGINAL "Reason" --source NEW_FILE --basis PIN`. Name the old suggestion in the reason. Leave independent uses alone.
+- **Check both ways.** At a fresh full view `PIN`, try `context --source PATH --at PIN` for each file. A direct hit on the withdrawal is not a live suggestion. From a `via` hit follow `context --receipt ORIGINAL --at PIN`. For every lookup check `matches` and `withdrawn_matches`. Repeat the same selector with `--at PIN --after NEXT_AFTER` until `next_after` is null, even on a withdrawn-only page.
+
+Compare receipts, accounts and reasons. Neither order, a shared report nor a shared path establishes replacement. If the intended replacement is missing or ambiguous, leave it open. A suggestion starts pending, not as proof, a reviewed correction or an owner's action. Keep private searches out of the record.
 
 ## Return one consequence
 
@@ -66,7 +72,7 @@ Next trigger: what to revisit, when and why.
 
 For consequential open items in CommonBasis, keep the receipt ID separate from the exact source locator and revision cited in the evidence. A PR URL may not match that locator. Before repeating a request, check what the latest review covered and which challenges remain open.
 
-After a correction, repeat the next reader's ordinary lookup at a fresh view and compare it with the saved reading. Can they recover the decision, the original evidence and what remains open without this conversation? Record any miss. A supplied replay tests recovery, not adoption.
+After a correction, compare the next reader's ordinary lookup at a fresh view with the saved reading. Can they recover the decision, original evidence and open checks without this conversation? For a changed suggestion, check for the reason from the new file, the intended use from the old file and what still holds elsewhere. Record any miss. A supplied replay tests recovery, not adoption.
 
 For feedback, use the route agreed at kickoff. In ordinary work, note who found the connection and when, what alerts or review caught anyway, whether action changed, and any extra review, upkeep or interruption. Mark unknowns. Propose one improvement only if the evidence warrants it.
 
