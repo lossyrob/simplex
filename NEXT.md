@@ -2,9 +2,9 @@
 
 ## What changed
 
-[Start from a withdrawal](docs/cli.md#follow-a-withdrawal) with `trace --withdrawal RECEIPT --at PIN`. In the return tests, a later summary omitted the log. Earlier inputs led back to the bytes. Only one remaining run covered shipping rollback. A suggestion exposed a missed withdrawal from a checklist and added one pending review. No live rollout decision was observed.
+[Follow a correction](docs/cli.md#recover-a-decision-made-on-a-reply) with `context --explain` from a file, topic or receipt. In the serializer example, the last judgment on a reply concerned archiving. The same reply led to a shipping requirement with an open dispute. Withdrawing the suggested use left the preview test intact. No live cutover decision was observed.
 
-[Evidence and limits](tests/withdrawal.py) · [Research process](experiments/README.md#next-round)
+[Evidence and limits](tests/corrections.py) · [Research process](experiments/README.md#next-round)
 
 ## Operator decisions
 

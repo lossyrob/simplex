@@ -450,13 +450,14 @@ commonbasis --expect-destination FINGERPRINT context --source src/serializer.rs 
 commonbasis --expect-destination FINGERPRINT context --source src/serializer.rs --explain --at PIN --after NEXT_AFTER
 ```
 
-Repeat the second command only while `next_after` is present. Keep the same file, destination and pin. Each page adds an `explanation` to the ordinary result.
+Repeat the second command only while `next_after` is present. Keep the same selector, destination and pin. You can also use `--explain` with `--topic LABEL` or `--receipt UUID`. A text search can help you choose an exact starting point. Each explained page adds an `explanation` to the ordinary result.
 
 | Field | How to read it |
 | --- | --- |
-| `routes` | The first row shows the exact file and current claims citing it as evidence, even when the list is empty. Each remaining row corresponds to a live match on this page. `input_ids` lists current claims selecting the matching receipt. |
+| `routes` | File queries start with the source and current `evidence_ids`. Receipt queries start with `selected_receipt` and the current claims selecting it. Topic queries have no starting row. Then each live match on this page has a row. `input_ids` lists current claims selecting that receipt. |
 | Routes with `via` | Inspect the suggestion in `notes` for its author and reason. `via_input_ids` lists claims selecting that suggestion. The original receipt's `source` (possibly null) and `evidence_ids` show the additional exact locator lookup. Sharing a locator can surface evidence from another revision. Check the revision and passage. |
-| `tracked_inputs` | For each matching receipt or suggestion used in review, `selected_at` gives the last revision that selected it for each claim. Compare with the claim's `last_reviewed`. An earlier selection still matters even when `input_ids` is empty. `withdrawn` flags a whole withdrawal. |
+| `tracked_inputs` | For each matching receipt, suggestion or reply reached and used in review, `selected_at` gives the last revision that selected it for each claim. Compare with the claim's `last_reviewed`. An earlier selection still matters even when `input_ids` is empty. `withdrawn` flags a whole withdrawal. |
+| `tracked_inputs[ID].reply_under` | This input came through a reply. The value identifies the nearest matching report or suggestion on this page that led to it. Follow `finding.relation` in `notes` back through any intervening replies. |
 | `records` | Read each claim's scope, inputs, disposition, evidence, unknowns, next check and outstanding challenges. A selected input can be an excerpt or a decision to leave a claim unchanged. A suggestion remains a separate contribution. |
 | `links`, `neighbors` | Each link touching a claim reached by a route gives its direction, kind, reason and cited revision. Neighbor IDs mark the limit of this one-hop search. Continue with `trace CLAIM --at PIN`. A mention or a changed target alone gives no reason to block work. |
 
@@ -467,6 +468,18 @@ Withdrawing the **report** moves the hit to `withdrawn_matches`. While the sugge
 If the requirement appears only as a neighbor, another test of it may be one step beyond this result. Run `trace rollback --at PIN` before deciding a check is missing or sufficient.
 
 Check earlier names and other sources even on a hit. The search follows one recorded suggestion per match. It does not infer aliases, expand every reply in a thread into another route or visit every dependency. Only matching events are paged. Many claims, long threads or a widely cited source can make one page large. Omit `--explain` for the original smaller result.
+
+### Recover a decision made on a reply
+
+A useful correction can be several replies deep. In the [return example](../tests/corrections.py), someone suggests a passing preview test covers shipping rollback. A question about the format prompts a correction. Reviewers evaluate that reply for two claims. One incorporates it and one records `no_change`. Later a reader disputes which format the run used and the author withdraws the suggestion.
+
+1. Run `context --source src/serializer.rs --explain`. Start with `explanation.records` for the current claims, their scope, challenges and next checks. On the default page the example returns all three claims. Try `--limit 1` and only the cache claim appears at first. Repeat with `--at PIN --after NEXT_AFTER`. The second page has **no live matches**. Its `withdrawn_matches` entry and reviewed replies lead to rollback and archive. Only the suggested use of the log was withdrawn. The same-build cache check still stands.
+2. Follow the suggestion's receipt through `reply_under` to the correction. Its last whole review concerns archiving the log. Its `selected_at` also names the earlier shipping decision. Use `reports CORRECTION --at PIN` for every disposition and excerpt. Compare the selecting revision with `records.rollback.last_reviewed`. Here `history --after-revision 2 --limit 1 --at PIN` returns revision 3 of the project. Verify the claim ID. Its instruction was to repeat the shipping check. At revision 5 the policy says to verify the reader and format first. It still tracks objections to the correction even though the new review omitted that input.
+3. Check the other file at the same pin. Here the correction names `src/preview.rs` as its source. One match brings the reason and the other brings the suggested test. They can be on separate pages. Check the actual reader and file format before using that test to skip a shipping run. Here the summary and the correction disagree and the original log bytes are unavailable. Shipping coverage remains open.
+
+Suppose the [withdrawal](maintenance-practice.md#run-one-pass) names the new file as its source and the correction does not. If the correction sits on another branch of the thread, it can appear in `notes` without its decision in `records`. From the new suggestion's match, take the original report's `receipt` and run `context --receipt ORIGINAL --explain --at PIN`. Finish paging. Look for the old suggestion in `withdrawn_matches` and check `reply_under` for decisions on its replies.
+
+A withdrawn suggestion can still lead to decisions about its replies. It no longer brings in claims from the original report through that suggestion. A thread can include parents and siblings that did not lead to a match. Check their receipts separately when they matter. The tool infers no replacement from timing, wording or a common report.
 
 ### Suggest another place to look
 
