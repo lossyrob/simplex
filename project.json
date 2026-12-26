@@ -1186,13 +1186,13 @@
     },
     "cancellationDebt": {
       "source": "docs/iterations/ci-cancellation.md",
-      "observed": "The failures interrupted the same check in different ways. Letting a writer expire passed the old test. The repair requires the expected termination status and retains the check for a surviving write. A shared cause remains unverified. The maintainer recovered both reviewed observations by file at event 108 with no recorded work decision.",
-      "sha256": "fb3bf4aa53b086a41759ba5c20b13666039a71b03b8eea3364f7269889773726"
+      "observed": "The failures interrupted the same check in different ways. Letting a writer expire passed the old test. The repair requires the expected termination status and retains the check for a surviving write. A shared cause remains unverified. The maintainer recovered both reviewed observations by file at event 108 with no recorded work decision. Event 110 added the choice to repair through a separate report. Integration remained open.",
+      "sha256": "fae75947c4b4424638af7637d6df33608e6b2e23078930e7df513d012102a73e"
     },
     "reconsiderPlans": {
       "source": "tests/reconsider.py",
-      "observed": "In the rehearsal, pending review was empty after the assessment changed. The search returned a plan and a historical mention. Revising the deferral removed just the plan. The prior pin still recovered both. The file exposed another plan with no link to the assessment.",
-      "sha256": "b18231e04c89639bb3bb01b11b1d65550a608ec10a9feaf09bbde78c98171eab"
+      "observed": "In the rehearsal, pending review was empty after the assessment changed. The search returned a plan and a historical mention. Revising the deferral removed just the plan. The prior pin still recovered both. The file exposed another plan with no link to the assessment. The owner’s decision surfaced through reviewed evidence while file matches stayed unchanged.",
+      "sha256": "cc91066bca910ca1e367660571471ad400ec6224a3e30aa7e58d33c1526c58c6"
     }
   },
   "commitments": {
