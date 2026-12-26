@@ -575,7 +575,7 @@ In the [cancellation rehearsal](../tests/reconsider.py), two reports arrive and 
 
 **What the scan missed.** A launcher maintainer plans to rely on the same test. The plan has no link to the assessment. Run `context --source tests/operations.py --explain --at PIN` and check every page. The contribution about that file leads to `launcher-plan`. Check with its owner whether the next build will use the repaired test. If the project lacks both routes, check the original work plan.
 
-**Where the owner replied.** In the same rehearsal a reviewed decision cites the file but its input comes from the owner's reply elsewhere. The file matches stay identical. Check `explanation.records` too. Take the receipt from the decision's `change.inputs` to `reports RECEIPT --at PIN`. Recover what the owner chose and check what is still owed in `change.next`. The plan still cites the old assessment until someone revises it.
+**Where the owner replied.** In the same rehearsal a reviewed decision cites the file but its input comes from the owner's reply elsewhere. The file matches stay identical. Check `explanation.records` too. Take the receipt from the decision's `change.inputs` to `reports RECEIPT --at PIN`. Recover what the owner chose and check what is still owed in `change.next`. The plan still cites the old assessment until someone revises it. If a later summary omits the input or check, [follow the claim through its history](maintenance-practice.md#run-one-pass) at the same pin. Verify which checks still apply.
 
 For the [actual failures and engineering decision](iterations/ci-cancellation.md), the two retry results remain evidence even after the assessment changes.
 
