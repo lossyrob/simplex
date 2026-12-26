@@ -417,33 +417,38 @@ def snapshot(run, project, before, receipts):
             "continued": older, "trace": trace, "history": read("history"), "evidence": evidence}
 
 
-def cancel_blocked_writer(home, launcher, project):
+def cancel_blocked_writer(home, launcher, project, *, start=subprocess.Popen, stop=os.kill):
     env = dict(os.environ, SIMPLEX_HOME=str(home), SIMPLEX_BACKEND="local")
     log = home / "blocked-writer.log"
     with closing(sqlite3.connect(home / "simplex.sqlite")) as db, log.open("wb") as stderr:
         db.execute("BEGIN IMMEDIATE")
-        writer = subprocess.Popen([launcher, "--project", project, "note", "Blocked write"],
-                                  env=env, stdout=subprocess.PIPE, stderr=stderr)
+        request = str(uuid.uuid4())
+        announcement = f"project={project} request={request}".encode()
+        writer = start([launcher, "--project", project, "note", "Blocked write", "--request", request],
+                       env=env, stdout=subprocess.PIPE, stderr=stderr)
         with closing(writer.stdout):
             try:
                 deadline = time.monotonic() + 20
-                while b"request=" not in log.read_bytes():
+                while not log.read_bytes().endswith(b"\n"):
                     if writer.poll() is not None or time.monotonic() >= deadline:
                         raise AssertionError(f"Missing request announcement: {log.read_bytes()!r}")
                     time.sleep(0.025)
+                assert log.read_bytes().splitlines() == [announcement], log.read_bytes()
                 assert writer.poll() is None, "writer exited before cancellation"
+                # On Windows os.kill sets the exit code. Use a distinctive value
+                # because Popen.terminate() and a SQLite error both give 1.
+                expected = 73 if os.name == "nt" else -signal.SIGTERM
+                stop(writer.pid, abs(expected))
+                status = writer.wait(timeout=10)
             finally:
                 if writer.poll() is None:
-                    if os.name == "nt":
-                        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-                                        f"Stop-Process -Id {writer.pid} -ErrorAction Stop"], check=True, timeout=10)
-                    else:
-                        writer.terminate()
-                status = writer.wait(timeout=10)
-            assert status != 0
+                    writer.kill()
+                    writer.wait(timeout=10)
             db.rollback()
             output, _ = writer.communicate(timeout=10)
             assert not output, "a writer survived cancellation of the launcher"
+            assert status == expected, f"expected cancellation {expected}, got {status}: {log.read_bytes()!r}"
+            assert log.read_bytes().splitlines() == [announcement], log.read_bytes()
 
 
 def check_destination(home, original, restored, keys, expected):
