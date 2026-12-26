@@ -101,6 +101,14 @@ def exercise(home, run):
     assert corrected["explanation"]["records"]["rollback"] == rollback
     assert corrected["explanation"]["records"]["preview"]["change"]["claim"]["scope"] == "preview"
     assert "reply_under" not in corrected["explanation"]["tracked_inputs"][answer]
+    # The reason and the new use arrive separately. Neither page is sufficient alone.
+    reason = cli(*other, "--limit", "1")
+    assert reason["matches"][0]["receipt"] == answer
+    assert "preview" not in reason["explanation"]["records"]
+    use = cli(*other, "--at", reason["pin"], "--after", str(reason["next_after"]))
+    assert use["matches"][0]["receipt"] == hit["receipt"]
+    assert set(use["explanation"]["records"]) == {"preview"}
+    assert use["next_after"] is None
     topic = cli("context", "--topic", "release", "--explain")
     assert topic["reviewed_ids"] == []
     assert topic["explanation"]["records"]["rollback"] == rollback
@@ -109,10 +117,16 @@ def exercise(home, run):
     direct = cli("context", "--receipt", answer, "--explain")
     assert direct["explanation"]["routes"][0] == dict(selected_receipt=answer, input_ids=["archive"])
     assert direct["explanation"]["records"]["rollback"] == rollback
+    pending = cli("reports", "--pending", "--at", fresh["pin"])
+    assert len(pending["reports"]) == 6 and pending["next_cursor"] is None
     cli("relate", hit["receipt"], "Keep for diagnostics.", "--source", "support")
     for args, previous in [(lookup, fresh), (other, corrected)]:
         assert cli(*args)["explanation"] == previous["explanation"]
-    for page in saved:
+    cli("note", "Checking the job number.", "--withdraws", answer, "--part", "Job archived.")
+    assert not cli(*lookup)["explanation"]["tracked_inputs"][answer]["withdrawn"]
+    cli("note", "The archive used a different log.", "--withdraws", answer)
+    assert cli(*lookup)["explanation"]["tracked_inputs"][answer]["withdrawn"]
+    for page in (*saved, fresh):
         assert cli(*lookup, "--at", page["pin"]) == page
 
 

@@ -1,7 +1,7 @@
 {
   "milestone": "CommonBasis directs its own development",
-  "record": "withdrawalTrace",
-  "update": "[Start from a withdrawal](docs/cli.md#follow-a-withdrawal) with `trace --withdrawal RECEIPT --at PIN`. In the return tests, a later summary omitted the log. Earlier inputs led back to the bytes. Only one remaining run covered shipping rollback. A suggestion exposed a missed withdrawal from a checklist and added one pending review. No live rollout decision was observed.",
+  "record": "replyDecisions",
+  "update": "[Follow a correction](docs/cli.md#recover-a-decision-made-on-a-reply) with `context --explain` from a file, topic or receipt. In the serializer example, the last judgment on a reply concerned archiving. The same reply led to a shipping requirement with an open dispute. Withdrawing the suggested use left the preview test intact. No live cutover decision was observed.",
   "briefs": {
     "adopt": [
       "catalogChoice",
@@ -21,8 +21,8 @@
     },
     "opening": {
       "source": "README.md",
-      "observed": "The opening preserves the CommonBasis purpose, the operator role and the migration route. It adds file lookup and suggestions. Both catalog proposals remain pending.",
-      "sha256": "c485f3cd7a2eb093c91e21e5aebc2960316e9852b050079e1ca4db1306b5bc98"
+      "observed": "The opening preserves the CommonBasis purpose, the operator role and the migration route. It adds file lookup, suggested connections and a way to find decisions made on replies. Both catalog proposals remain pending.",
+      "sha256": "962b4d830529a1aca4f3f4b8c4cb9d62e3d0d8fc8f17cd33f07a700bcdaab028"
     },
     "adoption": {
       "source": "docs/iterations/03-local-loop.md#turn-37",
@@ -1156,8 +1156,8 @@
     },
     "contextChecks": {
       "source": "tests/context/mod.rs",
-      "observed": "The handoff checks cover exact and text matches, suggestions, nested replies, retries and replay. A first page containing only a withdrawn route still pointed to a later direct hit. The original context output remains available.",
-      "sha256": "8f82be457343146db2128abd2a4eb2d509f915319a756c9b51892ff582b32bb2"
+      "observed": "The handoff checks cover exact and text matches, explanations for topic and receipt queries, suggestions, nested replies, retries and replay. A first page containing only a withdrawn route still pointed to a later direct hit. The original context output remains available.",
+      "sha256": "98dc8b7f7e9818c46f4ad5feea0c6ec87e8949c2a0b8adac587117fd1f5760c2"
     },
     "contextReviews": {
       "source": "tests/navigation/mod.rs",
@@ -1178,6 +1178,11 @@
       "source": "tests/withdrawal.py",
       "observed": "The withdrawal reached the requirement, another proof, a release plan and a cache mention. Following the earlier audit input past a later summary recovered independent shipping run 421 in one project and a copy of withdrawn run 318 in another. Run 512 covered preview only. A checklist suggestion exposed the gap without changing any reviewed claim. The earlier view still replayed.",
       "sha256": "b0b039287793ad1adf6d7afac6eb77595dac6ab70485330f6f773b7d583b7f4e"
+    },
+    "replyDecisions": {
+      "source": "tests/corrections.py",
+      "observed": "An earlier rollback assessment and a later archive judgment both selected a nested correction. The file, topic and receipt explanations recovered both claims after the policy changed. The other file needed two one-hit pages for the reason and the new use. A sibling saw the thread without inheriting the claims. Six items were pending before an unrelated suggestion. Earlier views replayed.",
+      "sha256": "2ee050927c5261eded140bd8c5efdd6c82d58f05c52eeb150928c22163b09cbe"
     }
   },
   "commitments": {
@@ -1260,10 +1265,11 @@
         "contextChecks",
         "contextReviews",
         "fileCommitment",
-        "withdrawalTrace"
+        "withdrawalTrace",
+        "replyDecisions"
       ],
       "work": [],
-      "assessment": "An earlier suggestion surfaced an observation during a guide edit. Review caught two gaps in following earlier inputs. The file lookup now exposes a challenged proof and the withdrawal trace can reach an earlier log behind a later summary. In the rollout tests a checklist suggestion improved discovery and created another pending item. The examples supplied the connections. Finding an unknown dependency in time to change real work remains open. Before recommending a skipped check, compare the underlying runs and verify the owner’s plan.",
+      "assessment": "An earlier guide edit benefited from a supplied lookup. Review found gaps in tracing earlier evidence. The withdrawal trace recovered the original log behind a later summary. In the correction example a file lookup now reaches the shipping decision even after a later archive judgment. Maintenance feedback led us to test both files and an unrelated use before review. The example supplied the connections. Finding an unknown dependency in time to change real work remains open. Verify the underlying runs and the owner’s plan before recommending a skipped check.",
       "condition": "A change to intent or evidence reaches the affected owner in time to revise a decision. A fresh session can recover the original goal, what changed, what still holds and what remains unverified. Any change to scope or accepted risk has an explicit decision behind it.",
       "reopen": "work diverges from a shared decision, someone has to relay an implication, or a correction causes unnecessary rework.",
       "gap": "Can maintenance discover an affected owner before action without the coordinator supplying the route?",

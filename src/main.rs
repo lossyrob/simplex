@@ -504,13 +504,18 @@ async fn run(cli: Cli) -> Result<Value> {
                 Some(pin) => store.cutoff(&project, &pin, false).await?,
                 None => project.last_event,
             };
-            let read = store
-                .context_read(&project, query, through, after.unwrap_or(0), limit)
-                .await?;
+            let after = after.unwrap_or(0);
             if explain {
+                let read = store
+                    .context_read(&project, query, through, after, limit)
+                    .await?;
                 json!(read.explain()?)
             } else {
-                json!(read.into_page())
+                json!(
+                    store
+                        .context(&project, query, through, after, limit)
+                        .await?
+                )
             }
         }
         Command::Trace {

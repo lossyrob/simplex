@@ -183,7 +183,7 @@ impl Store {
         limit: i64,
     ) -> Result<ContextPage> {
         Ok(self
-            .context_read(project, selector, through, after, limit)
+            .read_page(project, selector, through, after, limit, false)
             .await?
             .page)
     }
@@ -195,6 +195,19 @@ impl Store {
         through: i64,
         after: i64,
         limit: i64,
+    ) -> Result<ContextRead> {
+        self.read_page(project, selector, through, after, limit, true)
+            .await
+    }
+
+    async fn read_page(
+        &mut self,
+        project: &Project,
+        selector: Query,
+        through: i64,
+        after: i64,
+        limit: i64,
+        track_inputs: bool,
     ) -> Result<ContextRead> {
         ensure!(
             (0..=project.last_event).contains(&through) && (0..=through).contains(&after),
@@ -273,7 +286,7 @@ impl Store {
         let mut selections = Selections::new();
         // A claim may have selected just a reply, even if another claim
         // has since reviewed it. Collect these in the same history pass.
-        if !matches!(selector, Query::Text(_)) {
+        if track_inputs && !matches!(selector, Query::Text(_)) {
             for arrival in arrivals.values() {
                 selections.entry(arrival.receipt.clone()).or_default();
             }
