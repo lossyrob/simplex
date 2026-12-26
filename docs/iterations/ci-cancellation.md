@@ -2,7 +2,7 @@
 
 26 December 2026 · [Windows launcher guarantee](../../src/install.rs) · [Maintenance discussion](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20775551)
 
-**Repair the cancellation test now.** We considered waiting for another failure or pairing the investigation with a launcher change. A control showed that the test could pass without cancelling anything. Keep the shipping launcher unchanged unless a writer survives confirmed cancellation.
+**[The test repair shipped on main](https://github.com/lossyrob/commonbasis/pull/188).** We considered waiting for another failure or pairing the investigation with a launcher change. A control showed that the test could pass without cancelling anything. Keep the shipping launcher unchanged unless a writer survives confirmed cancellation.
 
 ## Two interrupted checks
 
@@ -25,7 +25,7 @@ After `cargo build --release --locked`, run `python3 -B tests/cancellation.py` (
 
 ## When to reopen
 
-- At the next interruption, save the head and both attempt links, the last stage reached, launcher status, output and whether the announced request committed. Redact private data. A successful retry can clear that run while the test owner investigates.
+- At the next cancellation-test edit or interruption, [preserve the original OS error](https://github.com/lossyrob/commonbasis/pull/188#discussion_r5062269817), last stage, launcher status and redacted writer log before cleanup. For an interruption save the head and both attempt links, output and whether the announced request committed. A successful retry can clear that run while the test owner investigates.
 - If the check credits a natural exit again, repair the test. If the selected build survives a confirmed launcher stop, investigate the launcher and repeat the surviving-writer control before relying on the guarantee. Unrelated work can continue.
 - With an authorized project, look up `context --source tests/operations.py --explain` and check earlier attempts before contributing another report. Link any deferred work to the assessment it relies on and name the condition for resuming it. After review, [find plans still citing earlier assessments](../cli.md#find-plans-that-cite-an-earlier-assessment). A historical mention can remain.
 
@@ -35,4 +35,24 @@ After `cargo build --release --locked`, run `python3 -B tests/cancellation.py` (
 
 At [revision 54, event 110](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20775988) the two file matches stayed the same. A third reviewed record, `repair-blocked-writer-test`, cited the file. Its input came from [the owner's reply](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20775897). Following only the matching reports missed that decision. The owner chose to repair the test now. Verification and integration were still due.
 
-The failures came from ordinary CI and review. Rob raised the maintenance question and Europa supplied the cases to Io. The [disposable replay](../../tests/reconsider.py) models an earlier deferral and a replan. Its publications are examples. This case does not demonstrate independent discovery or a reduction in future CI failures.
+At [revision 55, event 112](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20777212) main had passed and the decision included delivery. The two matches and three reviewed IDs stayed the same. The [earlier handoff](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20778515) still asked for repair. Keep the conditional diagnostic above. Neither historical interruption has a verified cause.
+
+The failures came from ordinary CI and review. Rob raised the maintenance question and Europa supplied the cases to Io. The [disposable replay](../../tests/reconsider.py) models an earlier deferral, a replan and a [return after a summary](../cli.md#return-to-one-plan). Its publications are examples. This case does not demonstrate independent discovery or a reduction in future CI failures.
+
+## Which read helped?
+
+[We considered widening file search](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20778457). In a [disposable check](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20778549) text found both the relevant GitHub locator and an unrelated restore check. Suggesting just the relevant report preserved the original locator and retry. A wider match couldn't supply the missing guarantee at event 104. We kept exact lookup and tested returning to a known plan instead.
+
+In the rehearsal, the file explanation already includes the work and its current assessment. Compare the same question at each full pin. The numbers below are local SQLite CLI output bytes, including the file explanation and pending reports on both routes.
+
+| Question in the rehearsal | Ordinary reads | With a plan trace |
+| --- | ---: | ---: |
+| At revision 5, event 9, what changed since the deferral? | 9,702 | 11,189 |
+| At 6, event 11, should we ask for a decision? | 11,325 | 12,810 |
+| At 12, event 20, what preceded the summary and what is disputed? | 24,059 | 14,604 |
+
+For the first two rows both routes include the changed-target scan. Compare one history page for revision 1 with a plan trace of `repair`. Include the owner report when it becomes available. The file shows a separate decision in the second row. Verify integration instead of asking again.
+
+For the last row start with **only the saved decision ID** `choice` beyond the file and pin. Compare current trace and full history with a plan trace of that decision. Both routes also read the original owner report. A reader who saved the review revisions could use selected pages instead. A reader with only the file can miss the decision entirely. The plan trace leaves out retained passages. Verify them separately when they matter.
+
+The [maintenance discussion](https://github.com/lossyrob/commonbasis/discussions/79#discussioncomment-20778567) reached us before the plan was published. It changed the handoff and the comparison. The exercise measures output for these routes. It cannot establish time saved or independent discovery.

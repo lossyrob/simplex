@@ -66,6 +66,12 @@ absolute path on another machine can match and allow a guarded write.
   Trace each relevant ID at that pin. Inspect outgoing links with
   `target_changed`, including the reason and cited revision. A historical
   mention can stay valid. New reports and missing links need separate checks.
+- If a summary drops a choice or check, use `commonbasis trace CLAIM --plan --at PIN`
+  with the full view pin. Compare `plan.current` with `plan.earlier` and each
+  cited revision in `targets` with its current review and challenges. Check
+  the original inputs and the work record. A separate owner reply can change
+  the next action while this plan stays identical. Finish the file lookup
+  and check pending reports before repeating a request.
 - For a withdrawal in `changes`, use `commonbasis trace --withdrawal RECEIPT --at PIN`.
   Use the **new event's receipt** and the return's full end pin. Read the
   reason and affected excerpt. Compare `open_challenges` with `selected_at`

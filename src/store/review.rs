@@ -9,9 +9,11 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use uuid::Uuid;
 
 mod changes;
+mod plan;
 mod sets;
 mod withdrawal;
 pub use changes::{ChangesPage, ProjectEvent};
+pub use plan::Plan;
 pub use sets::{SetPreview, SetPublication};
 pub use withdrawal::WithdrawalRead;
 
@@ -311,6 +313,18 @@ pub(super) async fn cutoff(
 }
 
 impl Publication {
+    fn check_position(&self, project: &Project, base: i64, previous: i64) -> Result<()> {
+        ensure!(
+            self.revision == base + 1
+                && self.change.base == base
+                && self.change.project.to_string() == project.id
+                && self.event > previous,
+            "inconsistent reviewed history at revision {}",
+            base + 1
+        );
+        Ok(())
+    }
+
     pub(super) fn read(row: AnyRow) -> Result<Self> {
         let change: Change = serde_json::from_str(row.try_get("change_json")?)?;
         change.verify_evidence()?;
@@ -764,14 +778,7 @@ impl Store {
             .context("missing history at after-revision")?;
         for (row, base) in rows.into_iter().zip(after..end) {
             let publication = Publication::read(row)?;
-            ensure!(
-                publication.revision == base + 1
-                    && publication.change.base == base
-                    && publication.change.project.to_string() == project.id
-                    && publication.event > previous,
-                "inconsistent reviewed history at revision {}",
-                base + 1
-            );
+            publication.check_position(project, base, previous)?;
             previous = publication.event;
             revisions.push(publication);
         }

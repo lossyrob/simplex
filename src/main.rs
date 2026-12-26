@@ -98,14 +98,17 @@ enum Command {
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(i64).range(1..=500))]
         limit: i64,
     },
-    /// Follow a claim one hop, or a withdrawal through two reviewed links.
+    /// Follow a claim, compare a plan over time, or trace a withdrawal.
     Trace {
         #[arg(required_unless_present = "withdrawal")]
         id: Option<String>,
+        /// Compare this claim's earlier actions and cited revisions with current targets and challenges.
+        #[arg(long, conflicts_with = "withdrawal")]
+        plan: bool,
         /// Receipt of the withdrawal itself, from changes or inbox.
         #[arg(long, conflicts_with = "id")]
         withdrawal: Option<Uuid>,
-        /// A withdrawal requires a full view pin if supplied.
+        /// --plan and --withdrawal require a full view pin if supplied.
         #[arg(long)]
         at: Option<String>,
     },
@@ -532,6 +535,18 @@ async fn run(cli: Cli) -> Result<Value> {
             };
             let read = store.withdrawal_read(&project, id, through).await?;
             json!(read.trace()?)
+        }
+        Command::Trace {
+            id: Some(id),
+            plan: true,
+            at,
+            ..
+        } => {
+            let through = match at {
+                Some(pin) => store.cutoff(&project, &pin, false).await?,
+                None => project.last_event,
+            };
+            json!(store.plan(&project, &id, through).await?)
         }
         Command::Trace { id, at, .. } => {
             let account = reading(&mut store, &project, at.as_deref()).await?;

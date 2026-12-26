@@ -579,6 +579,26 @@ In the [cancellation rehearsal](../tests/reconsider.py), two reports arrive and 
 
 For the [actual failures and engineering decision](iterations/ci-cancellation.md), the two retry results remain evidence even after the assessment changes.
 
+### Return to one plan
+
+If you have the current answer and know the one revision to check, a single history page may be enough. If a summary has dropped the original check or you don't know which earlier reviews matter, start from a saved claim ID. Use the same full view pin throughout.
+
+```sh
+commonbasis trace repair --plan --at PIN
+commonbasis context --source tests/operations.py --explain --at PIN
+commonbasis reports --pending --at PIN
+```
+
+1. Read `plan.current` first. Compare the action, owner, wait, alternatives, reason, what holds, unknowns and next check with `plan.earlier` in review order. An omitted owner or check is unknown. Don't automatically carry an earlier one forward.
+2. For each relevant link in that version of the plan, match the target ID and **cited revision** to `targets[ID].current` or `.earlier`. Compare it with the latest review at the pin. Only cited older target versions are included. An earlier plan can be the only one citing a target. Check the link kind and reason before reopening work.
+3. Read `challenges` for each claim at the end pin. A reply can concern an input from an omitted target review. If it doesn't match a displayed input, follow its parent with `reports PARENT --at PIN`. Continue up the reply chain as needed. Check the evaluation revision, claim ID and excerpt against the objection.
+4. **Check for a separate answer before contacting the owner.** In the rehearsal the same deferral appears before and after the owner chooses repair. Finish the file pages and check reviewed records. Once `choice` appears, verify integration instead of asking again. After delivery, `trace choice --plan --at PIN` distinguishes that earlier request from the conditional diagnostic. A later summary even drops the file citation. The saved ID still works.
+5. If the answer might be elsewhere, try `history --after-revision R --at PIN` with R equal to `plan.current.revision`. Follow each `next_cursor` with `history --cursor CURSOR`. Even when the file and pending queue are empty, a subsequent review can record a decision without citing either the plan or the file. This can be a long read. It misses earlier decisions, unreviewed replies and answers outside the store.
+
+**Verify the source.** Each step separates evidence locators in `sources` from selected `inputs` and their receipt, event, locator when supplied, excerpt if any and review judgment. Use `reports RECEIPT --at PIN` for the report and its submitting account (`arrival.actor`). Read the retained passages and publishing account (`reviewer`) with `history --after-revision N --limit 1 --at PIN`, where N is the step's revision minus one. Accounts can be shared. Neither an account, an owner field nor a locator proves authority. Check the original work record.
+
+This read accepts any reviewed claim. Without `--at`, reuse its returned pin. It follows outgoing links from the focus only. Use ordinary `trace` for incoming links or to continue from a target. Check pending reports and the owner's current work independently. The command reads project history, and a long-lived plan can still produce a large result. It neither ranks work nor updates the plan.
+
 ### Withdraw a remedy without losing the observation
 
 For a note reading `The runner reused a binary; disable caching.`, a reviewer can add `"part": "reused a binary"` to its input. Each input selects at most one unique, literal excerpt of the original note. Leave `part` out to evaluate the whole note.
